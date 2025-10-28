@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Comparison Tool</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📊 Excel Comparison Tool</h1>
+            <p class="subtitle">Upload two Excel files to find common data and unique entries</p>
+        </header>
+
+        <div class="instructions">
+            <h3>📖 How to use:</h3>
+            <ol>
+                <li>Select the number of columns in your Excel files</li>
+                <li>Upload your first Excel file</li>
+                <li>Upload your second Excel file</li>
+                <li>Click "Compare Files" to analyze the data</li>
+                <li>View and download the results with pagination</li>
+            </ol>
+        </div>
+
+        <div class="column-selector-section">
+            <div class="column-selector-card">
+                <div class="column-selector-header">
+                    <h3>🔢 Column Configuration</h3>
+                    <p>Specify how many columns your Excel files contain</p>
+                </div>
+                <div class="column-selector-body">
+                    <label for="columnCount" class="form-label">Number of Columns:</label>
+                    <select id="columnCount" class="form-control column-select">
+                        <option value="">Select number of columns</option>
+                        <option value="3">3 Columns</option>
+                        <option value="4">4 Columns</option>
+                        <option value="5" selected>5 Columns</option>
+                        <option value="6">6 Columns</option>
+                        <option value="7">7 Columns</option>
+                        <option value="8">8 Columns</option>
+                        <option value="9">9 Columns</option>
+                        <option value="10">10 Columns</option>
+                    </select>
+                    <div class="column-info" id="columnInfo">
+                        <span class="info-badge">✅ 5 columns selected</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="upload-section">
+            <div class="upload-card">
+                <div class="upload-header">
+                    <h3>Excel File 1</h3>
+                    <button class="btn-clear" id="clearFile1" style="display: none;">Clear</button>
+                </div>
+                <div class="upload-area" id="uploadArea1">
+                    <input type="file" id="file1Input" accept=".xlsx,.xls,.csv" hidden>
+                    <label for="file1Input" class="upload-label">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <span>Click to upload or drag and drop</span>
+                        <span class="file-types">XLSX, XLS, CSV (Max 10MB)</span>
+                    </label>
+                </div>
+                <div class="file-info" id="file1Info" style="display: none;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    <div class="file-details">
+                        <span class="file-name" id="file1Name"></span>
+                        <span class="file-size" id="file1Size"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="upload-card">
+                <div class="upload-header">
+                    <h3>Excel File 2</h3>
+                    <button class="btn-clear" id="clearFile2" style="display: none;">Clear</button>
+                </div>
+                <div class="upload-area" id="uploadArea2">
+                    <input type="file" id="file2Input" accept=".xlsx,.xls,.csv" hidden>
+                    <label for="file2Input" class="upload-label">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <span>Click to upload or drag and drop</span>
+                        <span class="file-types">XLSX, XLS, CSV (Max 10MB)</span>
+                    </label>
+                </div>
+                <div class="file-info" id="file2Info" style="display: none;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    <div class="file-details">
+                        <span class="file-name" id="file2Name"></span>
+                        <span class="file-size" id="file2Size"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-section">
+            <button class="btn btn-primary" id="compareBtn" disabled title="Upload both files to enable comparison">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                🚀 Compare Files
+            </button>
+            <button class="btn btn-secondary" id="resetBtn" style="display: none;" title="Clear all files and start over">🔄 Start Over</button>
+        </div>
+
+        <div id="loadingIndicator" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>⏳ Processing files...</p>
+            <p class="loading-subtext">Comparing data rows...</p>
+        </div>
+
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+        <div id="successMessage" class="success-message" style="display: none;"></div>
+
+        <!-- Modal Container -->
+        <div id="modal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitle">Modal Title</h3>
+                    <button class="modal-close" id="modalClose">&times;</button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    Modal content
+                </div>
+                <div class="modal-footer" id="modalFooter">
+                    <button class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+                    <button class="btn btn-primary" id="modalConfirmBtn">Confirm</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="resultsSection" class="results-section" style="display: none;">
+            <h2>Comparison Results</h2>
+            
+            <div class="result-card common-data">
+                <div class="result-header">
+                    <div>
+                        <h3>✅ Common Data</h3>
+                        <p class="result-count">Rows present in both files: <strong id="commonCount">0</strong></p>
+                    </div>
+                    <button class="btn btn-download" id="downloadCommon" title="Download common data as Excel">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        📥 Download
+                    </button>
+                </div>
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchCommon" placeholder="🔍 Search common data...">
+                </div>
+                <div class="table-container">
+                    <table id="commonTable"></table>
+                </div>
+                <div class="pagination" id="paginationCommon"></div>
+            </div>
+
+            <div class="result-card excel1-data">
+                <div class="result-header">
+                    <div>
+                        <h3>📄 Excel 1 Unique Data</h3>
+                        <p class="result-count">Rows only in File 1: <strong id="excel1Count">0</strong></p>
+                    </div>
+                    <button class="btn btn-download" id="downloadExcel1" title="Download File 1 unique data as Excel">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        📥 Download
+                    </button>
+                </div>
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchExcel1" placeholder="🔍 Search File 1 data...">
+                </div>
+                <div class="table-container">
+                    <table id="excel1Table"></table>
+                </div>
+                <div class="pagination" id="paginationExcel1"></div>
+            </div>
+
+            <div class="result-card excel2-data">
+                <div class="result-header">
+                    <div>
+                        <h3>📄 Excel 2 Unique Data</h3>
+                        <p class="result-count">Rows only in File 2: <strong id="excel2Count">0</strong></p>
+                    </div>
+                    <button class="btn btn-download" id="downloadExcel2" title="Download File 2 unique data as Excel">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        📥 Download
+                    </button>
+                </div>
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchExcel2" placeholder="🔍 Search File 2 data...">
+                </div>
+                <div class="table-container">
+                    <table id="excel2Table"></table>
+                </div>
+                <div class="pagination" id="paginationExcel2"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
